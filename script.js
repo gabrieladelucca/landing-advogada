@@ -1,64 +1,114 @@
-// Scroll suave para links internos
-document.querySelectorAll('a[href^="#"]').forEach(link => {
-  link.addEventListener('click', function (e) {
-    e.preventDefault();
-    const destino = document.querySelector(this.getAttribute('href'));
-    if (destino) {
-      destino.scrollIntoView({
-        behavior: 'smooth'
-      });
-    }
+// ===========================
+// HEADER — efeito scroll
+// ===========================
+const header = document.getElementById('header');
+
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 50) {
+    header.classList.add('scrolled');
+  } else {
+    header.classList.remove('scrolled');
+  }
+});
+
+// ===========================
+// MENU HAMBURGUER
+// ===========================
+const navToggle = document.getElementById('navToggle');
+const nav = document.getElementById('nav');
+
+navToggle.addEventListener('click', () => {
+  nav.classList.toggle('open');
+  navToggle.setAttribute('aria-label',
+    nav.classList.contains('open') ? 'Fechar menu' : 'Abrir menu'
+  );
+});
+
+// Fecha menu ao clicar em um link
+document.querySelectorAll('.nav__link').forEach(link => {
+  link.addEventListener('click', () => {
+    nav.classList.remove('open');
   });
 });
 
-// Manipulação do formulário de contato
-const form = document.getElementById("meu-formulario");
-const status = document.getElementById("form-status");
+// ===========================
+// REVEAL ANIMATIONS
+// ===========================
+const revealElements = document.querySelectorAll('.reveal');
+
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+
+revealElements.forEach(el => revealObserver.observe(el));
+
+// ===========================
+// BOTÃO VOLTAR AO TOPO
+// ===========================
+const btnTopo = document.getElementById('btnTopo');
+
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 400) {
+    btnTopo.classList.add('visible');
+  } else {
+    btnTopo.classList.remove('visible');
+  }
+});
+
+// ===========================
+// FORMULÁRIO DE CONTATO
+// ===========================
+const form = document.getElementById('meu-formulario');
+const status = document.getElementById('form-status');
 
 if (form && status) {
-  form.addEventListener("submit", async function (e) {
+  form.addEventListener('submit', async function (e) {
     e.preventDefault();
+
+    const btn = form.querySelector('button[type="submit"]');
+    btn.textContent = 'Enviando...';
+    btn.disabled = true;
+
     const data = new FormData(form);
 
     try {
       const response = await fetch(form.action, {
         method: form.method,
         body: data,
-        headers: {
-          'Accept': 'application/json'
-        }
+        headers: { 'Accept': 'application/json' }
       });
 
       if (response.ok) {
-        status.textContent = "Mensagem enviada com sucesso!";
-        status.className = "form-status success";
+        status.textContent = '✅ Mensagem enviada com sucesso!';
+        status.className = 'form-status success';
         form.reset();
       } else {
         throw new Error();
       }
-    } catch (error) {
-      status.textContent = "Erro ao enviar. Tente novamente mais tarde.";
-      status.className = "form-status error";
+    } catch {
+      status.textContent = '❌ Erro ao enviar. Tente novamente mais tarde.';
+      status.className = 'form-status error';
+    } finally {
+      btn.textContent = 'Enviar mensagem';
+      btn.disabled = false;
     }
   });
 }
 
-// Animação de entrada das seções ao rolar
-const sections = document.querySelectorAll("section");
-window.addEventListener("scroll", () => {
-  sections.forEach(section => {
-    const rect = section.getBoundingClientRect();
-    if (rect.top < window.innerHeight - 100) {
-      section.classList.add("visible");
+// ===========================
+// SCROLL SUAVE
+// ===========================
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener('click', function (e) {
+    const destino = document.querySelector(this.getAttribute('href'));
+    if (destino) {
+      e.preventDefault();
+      destino.scrollIntoView({ behavior: 'smooth' });
     }
   });
 });
-
-// Botão de voltar ao topo
-const btnTopo = document.querySelector('.btn-topo');
-
-if (btnTopo) {
-  window.addEventListener('scroll', () => {
-    btnTopo.style.display = window.scrollY > 300 ? 'block' : 'none';
-  });
-}
